@@ -159,6 +159,10 @@ export interface TranslationKeys {
     average: string;
     kcal: string;
     gram: string;
+    weeklyCalories: string;
+    weeklyProtein: string;
+    weeklyCarbs: string;
+    weeklyFat: string;
   };
   history: {
     title: string;

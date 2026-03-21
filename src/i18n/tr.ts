@@ -102,6 +102,10 @@ export default {
     average: 'Haftalık Ortalama',
     kcal: 'kcal',
     gram: 'g',
+    weeklyCalories: 'Kalori Trendi',
+    weeklyProtein: 'Protein Trendi',
+    weeklyCarbs: 'Karbonhidrat Trendi',
+    weeklyFat: 'Yağ Trendi',
   },
   history: {
     title: 'Öğün Geçmişi',

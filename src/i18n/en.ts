@@ -102,6 +102,10 @@ export default {
     average: 'Weekly Average',
     kcal: 'kcal',
     gram: 'g',
+    weeklyCalories: 'Calories Trend',
+    weeklyProtein: 'Protein Trend',
+    weeklyCarbs: 'Carbs Trend',
+    weeklyFat: 'Fat Trend',
   },
   history: {
     title: 'Meal History',
