@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "FıtGPT",
+    "slug": "fitgpt",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#22C55E"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.fitgpt.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#22C55E"
+      },
+      "package": "com.fitgpt.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "FıtGPT uygulamasının fotoğraflarınıza erişmesine izin verin",
+          "cameraPermission": "FıtGPT uygulamasının kameranıza erişmesine izin verin"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "FıtGPT uygulamasının kameranıza erişmesine izin verin"
+        }
+      ]
+    ]
+  }
+}
