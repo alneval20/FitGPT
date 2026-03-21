@@ -74,9 +74,20 @@ export function ProfileScreen() {
       newErrors.age = t('profile.ageError');
     }
 
+    if (useManualTargets) {
+      const mc = parseInt(manualCalories, 10);
+      const mp = parseInt(manualProtein, 10);
+      if (!manualCalories || !mc || mc < 500 || mc > 10000) {
+        newErrors.manualCalories = t('profile.manualCaloriesError');
+      }
+      if (!manualProtein || !mp || mp < 20 || mp > 500) {
+        newErrors.manualProtein = t('profile.manualProteinError');
+      }
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [height, weight, age, t]);
+  }, [height, weight, age, useManualTargets, manualCalories, manualProtein, t]);
 
   const handleSave = async () => {
     if (!validateInputs()) {
