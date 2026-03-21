@@ -25,9 +25,6 @@ export function HomeScreen() {
   const todayMeals = useMealStore((s) => s.getTodayMeals());
   const deleteMeal = useMealStore((s) => s.deleteMeal);
 
-  const totalCalories = todayMeals.reduce((sum, m) => sum + m.calories, 0);
-  const totalProtein = todayMeals.reduce((sum, m) => sum + m.protein, 0);
-
   const handleAddMeal = async () => {
     Alert.alert(
       t('camera.takePhoto'),
@@ -128,12 +125,7 @@ export function HomeScreen() {
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <Text style={styles.header}>{t('home.todaySummary')}</Text>
 
-        <DailySummaryCard
-          consumedCalories={totalCalories}
-          targetCalories={user?.dailyCalorieTarget || 2000}
-          consumedProtein={totalProtein}
-          targetProtein={user?.dailyProteinTarget || 100}
-        />
+        <DailySummaryCard showCarbs showFat />
 
         <Text style={styles.sectionTitle}>{t('home.todayMeals')}</Text>
 

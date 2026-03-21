@@ -29,6 +29,7 @@ export const useUserStore = create<UserState>()(
       setUser: (userData) => {
         set((state) => {
           const currentUser = state.user;
+          const useManualTargets = userData.useManualTargets ?? currentUser?.useManualTargets ?? false;
           const newUser: User = currentUser
             ? { ...currentUser, ...userData }
             : {
@@ -40,16 +41,15 @@ export const useUserStore = create<UserState>()(
                 goal: 'maintain',
                 dailyCalorieTarget: 2000,
                 dailyProteinTarget: 100,
+                useManualTargets: false,
                 language: 'tr',
                 createdAt: new Date().toISOString(),
                 ...userData,
               };
 
-          if (
-            newUser.height > 0 &&
-            newUser.weight > 0 &&
-            newUser.age > 0
-          ) {
+          newUser.useManualTargets = useManualTargets;
+
+          if (!newUser.useManualTargets && newUser.height > 0 && newUser.weight > 0 && newUser.age > 0) {
             newUser.dailyCalorieTarget = calculateDailyCalories(
               newUser.weight,
               newUser.height,
