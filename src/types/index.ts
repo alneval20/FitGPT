@@ -13,6 +13,7 @@ export interface User {
   goal: Goal;
   dailyCalorieTarget: number;
   dailyProteinTarget: number;
+  useManualTargets: boolean;
   language: Language;
   createdAt: string;
 }
@@ -130,6 +131,7 @@ export interface TranslationKeys {
     gainWeight: string;
     buildMuscle: string;
     calculatedTargets: string;
+    dailyTargets: string;
     dailyCalorie: string;
     dailyProtein: string;
     saveProfile: string;
@@ -143,6 +145,12 @@ export interface TranslationKeys {
     heightError: string;
     weightError: string;
     ageError: string;
+    manualTargets: string;
+    manualTargetsHint: string;
+    manualTargetsDescription: string;
+    manualCaloriesError: string;
+    manualProteinError: string;
+    auto: string;
   };
   reports: {
     daily: string;

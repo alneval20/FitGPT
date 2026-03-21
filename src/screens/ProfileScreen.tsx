@@ -100,13 +100,21 @@ export function ProfileScreen() {
       const w = parseFloat(weight);
       const a = parseInt(age, 10);
 
-      setUser({
+      const userData: Partial<Parameters<typeof setUser>[0]> = {
         height: h,
         weight: w,
         age: a,
         gender,
         goal,
-      });
+        useManualTargets,
+      };
+
+      if (useManualTargets) {
+        userData.dailyCalorieTarget = parseInt(manualCalories, 10);
+        userData.dailyProteinTarget = parseInt(manualProtein, 10);
+      }
+
+      setUser(userData);
 
       Alert.alert(t('common.success'), t('profile.profileSaved'));
     } catch (error) {
@@ -313,6 +321,50 @@ export function ProfileScreen() {
     fatColor: {
       color: colors.fat,
     },
+    manualToggleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.surfaceDark,
+      padding: spacing.md,
+      borderRadius: borderRadius.md,
+      marginBottom: spacing.md,
+    },
+    manualToggleLabel: {
+      ...typography.body,
+      color: colors.textPrimary,
+    },
+    manualToggleSubtext: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: spacing.xs,
+    },
+    manualInputSection: {
+      backgroundColor: colors.surfaceDark,
+      borderRadius: borderRadius.md,
+      padding: spacing.md,
+      marginBottom: spacing.md,
+    },
+    manualInputRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+    },
+    manualInputHalf: {
+      flex: 1,
+    },
+    autoBadge: {
+      backgroundColor: colors.primaryLight,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: spacing.xs,
+      borderRadius: borderRadius.sm,
+      alignSelf: 'flex-start',
+      marginTop: spacing.xs,
+    },
+    autoBadgeText: {
+      ...typography.caption,
+      color: colors.primary,
+      fontWeight: '600',
+    },
   });
 
   const calculatedCarbs = user ? Math.round(user.dailyCalorieTarget * 0.4 / 4) : 0;
@@ -431,40 +483,104 @@ export function ProfileScreen() {
             ))}
           </View>
 
-          {user && user.dailyCalorieTarget > 0 && (
+          {user && (
             <View style={s.targetsSection}>
               <View style={s.targetsHeader}>
                 <Text style={s.targetsIcon}>📊</Text>
-                <Text style={s.targetsTitle}>{t('profile.calculatedTargets')}</Text>
+                <Text style={s.targetsTitle}>{t('profile.dailyTargets')}</Text>
               </View>
-              <View style={s.targetsRow}>
-                <View style={s.targetBox}>
-                  <Text style={s.targetValue}>
-                    {user.dailyCalorieTarget}
-                  </Text>
-                  <Text style={s.targetLabel}>
-                    {t('profile.dailyCalorie')}
-                  </Text>
+
+              <View style={s.manualToggleRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.manualToggleLabel}>{t('profile.manualTargets')}</Text>
+                  <Text style={s.manualToggleSubtext}>{t('profile.manualTargetsHint')}</Text>
                 </View>
-                <View style={s.targetBox}>
-                  <Text style={[s.targetValue, { color: colors.protein }]}>
-                    {user.dailyProteinTarget}g
-                  </Text>
-                  <Text style={s.targetLabel}>
-                    {t('profile.dailyProtein')}
-                  </Text>
-                </View>
+                <Switch
+                  value={useManualTargets}
+                  onValueChange={(value) => {
+                    setUseManualTargets(value);
+                    if (!value) {
+                      setManualCalories('');
+                      setManualProtein('');
+                      setErrors({ ...errors, manualCalories: undefined, manualProtein: undefined });
+                    }
+                  }}
+                  trackColor={{ false: colors.border, true: colors.primaryLight }}
+                  thumbColor={useManualTargets ? colors.primary : colors.textMuted}
+                />
               </View>
-              <View style={s.macroIndicators}>
-                <View style={s.macroItem}>
-                  <Text style={[s.macroValue, s.carbColor]}>{calculatedCarbs}g</Text>
-                  <Text style={s.macroLabel}>{t('profile.carbs')}</Text>
+
+              {useManualTargets ? (
+                <View style={s.manualInputSection}>
+                  <Text style={s.label}>{t('profile.manualTargetsDescription')}</Text>
+                  <View style={s.manualInputRow}>
+                    <View style={s.manualInputHalf}>
+                      <Input
+                        label={t('profile.dailyCalorie')}
+                        value={manualCalories}
+                        onChangeText={(text) => {
+                          setManualCalories(text.replace(/[^0-9]/g, ''));
+                          if (errors.manualCalories) setErrors({ ...errors, manualCalories: undefined });
+                        }}
+                        keyboardType="numeric"
+                        placeholder="2000"
+                        error={errors.manualCalories}
+                      />
+                    </View>
+                    <View style={s.manualInputHalf}>
+                      <Input
+                        label={t('profile.dailyProtein')}
+                        value={manualProtein}
+                        onChangeText={(text) => {
+                          setManualProtein(text.replace(/[^0-9]/g, ''));
+                          if (errors.manualProtein) setErrors({ ...errors, manualProtein: undefined });
+                        }}
+                        keyboardType="numeric"
+                        placeholder="150"
+                        error={errors.manualProtein}
+                        suffix="g"
+                      />
+                    </View>
+                  </View>
                 </View>
-                <View style={s.macroItem}>
-                  <Text style={[s.macroValue, s.fatColor]}>{calculatedFat}g</Text>
-                  <Text style={s.macroLabel}>{t('profile.fat')}</Text>
-                </View>
-              </View>
+              ) : user.dailyCalorieTarget > 0 ? (
+                <>
+                  <View style={s.targetsRow}>
+                    <View style={s.targetBox}>
+                      <Text style={s.targetValue}>
+                        {user.dailyCalorieTarget}
+                      </Text>
+                      <Text style={s.targetLabel}>
+                        {t('profile.dailyCalorie')}
+                      </Text>
+                      <View style={s.autoBadge}>
+                        <Text style={s.autoBadgeText}>{t('profile.auto')}</Text>
+                      </View>
+                    </View>
+                    <View style={s.targetBox}>
+                      <Text style={[s.targetValue, { color: colors.protein }]}>
+                        {user.dailyProteinTarget}g
+                      </Text>
+                      <Text style={s.targetLabel}>
+                        {t('profile.dailyProtein')}
+                      </Text>
+                      <View style={s.autoBadge}>
+                        <Text style={s.autoBadgeText}>{t('profile.auto')}</Text>
+                      </View>
+                    </View>
+                  </View>
+                  <View style={s.macroIndicators}>
+                    <View style={s.macroItem}>
+                      <Text style={[s.macroValue, s.carbColor]}>{calculatedCarbs}g</Text>
+                      <Text style={s.macroLabel}>{t('profile.carbs')}</Text>
+                    </View>
+                    <View style={s.macroItem}>
+                      <Text style={[s.macroValue, s.fatColor]}>{calculatedFat}g</Text>
+                      <Text style={s.macroLabel}>{t('profile.fat')}</Text>
+                    </View>
+                  </View>
+                </>
+              ) : null}
             </View>
           )}
 
