@@ -13,6 +13,7 @@ interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
   containerStyle?: ViewStyle;
+  suffix?: string;
 }
 
 export function Input({
@@ -20,16 +21,20 @@ export function Input({
   error,
   containerStyle,
   style,
+  suffix,
   ...props
 }: InputProps) {
   return (
     <View style={[styles.container, containerStyle]}>
       {label && <Text style={styles.label}>{label}</Text>}
-      <TextInput
-        style={[styles.input, error ? styles.inputError : null, style]}
-        placeholderTextColor={colors.textMuted}
-        {...props}
-      />
+      <View style={styles.inputWrapper}>
+        <TextInput
+          style={[styles.input, error ? styles.inputError : null, style]}
+          placeholderTextColor={colors.textMuted}
+          {...props}
+        />
+        {suffix && <Text style={styles.suffix}>{suffix}</Text>}
+      </View>
       {error && <Text style={styles.error}>{error}</Text>}
     </View>
   );
