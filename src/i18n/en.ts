@@ -109,6 +109,9 @@ export default {
     weekday4: 'Thursday',
     weekday5: 'Friday',
     weekday6: 'Saturday',
+    meal: 'meal',
+    meals: 'meals',
+    startTracking: 'Start tracking by adding meals from the home screen',
   },
   settings: {
     title: 'Settings',

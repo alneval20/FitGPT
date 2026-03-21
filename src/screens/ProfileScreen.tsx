@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   Alert,
   SafeAreaView,
+  Switch,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useUserStore } from '../store';
@@ -21,6 +22,8 @@ interface ValidationErrors {
   height?: string;
   weight?: string;
   age?: string;
+  manualCalories?: string;
+  manualProtein?: string;
 }
 
 export function ProfileScreen() {
@@ -38,6 +41,9 @@ export function ProfileScreen() {
   const [goal, setGoal] = useState<Goal>('maintain');
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [useManualTargets, setUseManualTargets] = useState(false);
+  const [manualCalories, setManualCalories] = useState('');
+  const [manualProtein, setManualProtein] = useState('');
 
   useEffect(() => {
     if (user) {
@@ -46,6 +52,9 @@ export function ProfileScreen() {
       setAge(user.age > 0 ? String(user.age) : '');
       setGender(user.gender);
       setGoal(user.goal);
+      setUseManualTargets(user.useManualTargets || false);
+      setManualCalories(user.dailyCalorieTarget > 0 && user.useManualTargets ? String(user.dailyCalorieTarget) : '');
+      setManualProtein(user.dailyProteinTarget > 0 && user.useManualTargets ? String(user.dailyProteinTarget) : '');
     }
   }, [user]);
 

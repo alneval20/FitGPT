@@ -109,6 +109,9 @@ export default {
     weekday4: 'Perşembe',
     weekday5: 'Cuma',
     weekday6: 'Cumartesi',
+    meal: 'öğün',
+    meals: 'öğün',
+    startTracking: 'Ana sayfadan öğün ekleyerek takibe başlayın',
   },
   settings: {
     title: 'Ayarlar',
