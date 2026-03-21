@@ -288,25 +288,55 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.surface,
   },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: spacing.xxl,
+  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.background,
   },
+  loadingContent: {
+    alignItems: 'center',
+  },
   loadingText: {
+    ...typography.h3,
+    color: colors.textPrimary,
+    marginTop: spacing.lg,
+  },
+  loadingSubtext: {
     ...typography.body,
     color: colors.textSecondary,
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   imageContainer: {
+    position: 'relative',
     backgroundColor: colors.background,
     padding: spacing.md,
   },
   image: {
     width: '100%',
     height: 250,
-    borderRadius: borderRadius.lg,
+    borderRadius: borderRadius.xl,
+  },
+  imageOverlay: {
+    position: 'absolute',
+    top: spacing.lg,
+    right: spacing.lg,
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.full,
+    width: 48,
+    height: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...shadows.md,
+  },
+  imageOverlayText: {
+    fontSize: 24,
   },
   resultCard: {
     margin: spacing.md,
@@ -314,49 +344,99 @@ const styles = StyleSheet.create({
   title: {
     ...typography.h2,
     color: colors.textPrimary,
+    marginBottom: spacing.md,
+  },
+  section: {
     marginBottom: spacing.lg,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.sm,
   },
   sectionTitle: {
     ...typography.bodyBold,
     color: colors.textSecondary,
-    marginBottom: spacing.sm,
-    marginTop: spacing.md,
+  },
+  editLink: {
+    ...typography.small,
+    color: colors.primary,
+    fontWeight: '600',
   },
   foodList: {
     backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
+    borderRadius: borderRadius.lg,
     padding: spacing.md,
+    marginTop: spacing.sm,
+    ...shadows.sm,
   },
   foodItem: {
-    marginBottom: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  foodItemLast: {
+    borderBottomWidth: 0,
+  },
+  foodHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  foodBullet: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.primary,
+    marginRight: spacing.sm,
   },
   foodName: {
     ...typography.body,
     color: colors.textPrimary,
+    fontWeight: '500',
   },
   foodValues: {
     ...typography.caption,
+    color: colors.textMuted,
+    marginLeft: spacing.md,
+  },
+  emptyFoods: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    marginTop: spacing.sm,
+    alignItems: 'center',
+  },
+  emptyFoodsText: {
+    ...typography.body,
     color: colors.textMuted,
   },
   mealTypeContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    marginTop: spacing.sm,
     marginHorizontal: -spacing.xs,
-    marginVertical: -spacing.xs,
   },
   mealTypeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     marginHorizontal: spacing.xs,
     marginVertical: spacing.xs,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.surfaceDark,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },
   mealTypeButtonActive: {
     backgroundColor: colors.primaryLight,
     borderColor: colors.primary,
+  },
+  mealTypeEmoji: {
+    fontSize: 16,
+    marginRight: spacing.xs,
   },
   mealTypeText: {
     ...typography.small,
@@ -369,29 +449,46 @@ const styles = StyleSheet.create({
   valuesContainer: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginVertical: spacing.lg,
+    marginTop: spacing.md,
     paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.md,
     backgroundColor: colors.surface,
-    borderRadius: borderRadius.lg,
+    borderRadius: borderRadius.xl,
+    ...shadows.sm,
   },
   valueBox: {
+    flex: 1,
     alignItems: 'center',
+  },
+  valueDivider: {
+    width: 1,
+    backgroundColor: colors.border,
+    marginHorizontal: spacing.md,
   },
   valueNumber: {
     ...typography.h1,
     color: colors.accent,
   },
-  valueLabel: {
+  valueUnit: {
     ...typography.caption,
     color: colors.textSecondary,
+    marginTop: spacing.xs,
   },
-  editContainer: {
-    marginVertical: spacing.md,
-  },
-  editButton: {
+  progressBar: {
     marginTop: spacing.md,
   },
+  progressText: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
+  },
+  editContainer: {
+    marginTop: spacing.sm,
+  },
+  inputContainer: {
+    marginBottom: spacing.sm,
+  },
   saveButton: {
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
   },
 });
