@@ -14,6 +14,9 @@ interface InputProps extends TextInputProps {
   error?: string;
   containerStyle?: ViewStyle;
   suffix?: string;
+  style?: TextInputProps['style'];
+  value: string;
+  onChangeText: (text: string) => void;
 }
 
 export function Input({
@@ -50,7 +53,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     fontWeight: '500',
   },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   input: {
+    flex: 1,
     backgroundColor: colors.surfaceDark,
     borderWidth: 1,
     borderColor: colors.border,
@@ -62,6 +70,13 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: colors.danger,
+  },
+  suffix: {
+    ...typography.body,
+    color: colors.textSecondary,
+    marginLeft: spacing.sm,
+    position: 'absolute',
+    right: spacing.md,
   },
   error: {
     ...typography.caption,

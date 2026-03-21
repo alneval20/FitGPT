@@ -8,14 +8,23 @@ import {
   ActivityIndicator,
   Alert,
   TouchableOpacity,
+  SafeAreaView,
+  LayoutAnimation,
+  Platform,
+  UIManager,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useUserStore, useMealStore } from '../store';
-import { Button, Input, Card } from '../components';
+import { Button, Input, Card, ProgressBar } from '../components';
 import { analyzeFoodImage } from '../services/openai';
 import { AIAnalysisResult, MealType, FoodItem } from '../types';
-import { colors, typography, spacing, borderRadius } from '../theme';
+import { colors, typography, spacing, borderRadius, shadows } from '../theme';
+import { getMealEmoji } from '../utils/calculations';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 type RouteParams = {
   Analysis: {
@@ -79,15 +88,31 @@ export function AnalysisResultScreen() {
       aiAnalysis: JSON.stringify(analysisResult),
     });
 
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     navigation.navigate('Home');
+  };
+
+  const handleMealTypeSelect = (type: MealType) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setSelectedMealType(type);
+  };
+
+  const handleToggleEdit = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setIsEditing(!isEditing);
   };
 
   if (isLoading) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>{t('camera.analyzing')}</Text>
-      </View>
+      <SafeAreaView style={styles.loadingContainer}>
+        <View style={styles.loadingContent}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>{t('camera.analyzing')}</Text>
+          <Text style={styles.loadingSubtext}>
+            {i18n.language === 'tr' ? 'Yapay zeka yemekleri analiz ediyor...' : 'AI is analyzing the food...'}
+          </Text>
+        </View>
+      </SafeAreaView>
     );
   }
 
@@ -98,103 +123,163 @@ export function AnalysisResultScreen() {
     snack: t('analysis.snack'),
   };
 
+  const currentCalories = parseInt(editedCalories, 10) || 0;
+  const currentProtein = parseInt(editedProtein, 10) || 0;
+  const targetCalories = user?.dailyCalorieTarget || 2000;
+  const targetProtein = user?.dailyProteinTarget || 100;
+
+  const calorieProgress = targetCalories > 0 ? (currentCalories / targetCalories) * 100 : 0;
+  const proteinProgress = targetProtein > 0 ? (currentProtein / targetProtein) * 100 : 0;
+
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.imageContainer}>
-        <Image source={{ uri: imageUri }} style={styles.image} />
-      </View>
-
-      <Card style={styles.resultCard}>
-        <Text style={styles.title}>{t('analysis.title')}</Text>
-
-        <Text style={styles.sectionTitle}>{t('analysis.detectedFoods')}</Text>
-        {analysisResult?.foods && analysisResult.foods.length > 0 && (
-          <View style={styles.foodList}>
-            {analysisResult.foods.map((food: FoodItem, index: number) => (
-              <View key={index} style={styles.foodItem}>
-                <Text style={styles.foodName}>{food.name}</Text>
-                <Text style={styles.foodValues}>
-                  {food.calories} kcal | {food.protein}g protein
-                </Text>
-              </View>
-            ))}
+    <SafeAreaView style={styles.container}>
+      <ScrollView 
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View style={styles.imageContainer}>
+          <Image source={{ uri: imageUri }} style={styles.image} />
+          <View style={styles.imageOverlay}>
+            <Text style={styles.imageOverlayText}>{getMealEmoji(selectedMealType)}</Text>
           </View>
-        )}
-
-        <Text style={styles.sectionTitle}>{t('analysis.mealType')}</Text>
-        <View style={styles.mealTypeContainer}>
-          {MEAL_TYPES.map((type) => (
-            <TouchableOpacity
-              key={type}
-              style={[
-                styles.mealTypeButton,
-                selectedMealType === type && styles.mealTypeButtonActive,
-              ]}
-              onPress={() => setSelectedMealType(type)}
-            >
-              <Text
-                style={[
-                  styles.mealTypeText,
-                  selectedMealType === type && styles.mealTypeTextActive,
-                ]}
-              >
-                {mealTypeLabels[type]}
-              </Text>
-            </TouchableOpacity>
-          ))}
         </View>
 
-        {isEditing ? (
-          <View style={styles.editContainer}>
-            <Input
-              label={t('home.calories')}
-              value={editedCalories}
-              onChangeText={setEditedCalories}
-              keyboardType="numeric"
-            />
-            <Input
-              label={t('home.protein')}
-              value={editedProtein}
-              onChangeText={setEditedProtein}
-              keyboardType="numeric"
-            />
-            <Button
-              title={t('common.confirm')}
-              onPress={() => setIsEditing(false)}
-              style={{ marginTop: spacing.sm }}
-            />
-          </View>
-        ) : (
-          <View style={styles.valuesContainer}>
-            <View style={styles.valueBox}>
-              <Text style={styles.valueNumber}>{editedCalories}</Text>
-              <Text style={styles.valueLabel}>{t('units.kcal')}</Text>
-            </View>
-            <View style={styles.valueBox}>
-              <Text style={[styles.valueNumber, { color: colors.secondary }]}>
-                {editedProtein}g
-              </Text>
-              <Text style={styles.valueLabel}>{t('home.protein')}</Text>
-            </View>
-          </View>
-        )}
+        <Card style={styles.resultCard}>
+          <Text style={styles.title}>{t('analysis.title')}</Text>
 
-        {!isEditing && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('analysis.detectedFoods')}</Text>
+            {analysisResult?.foods && analysisResult.foods.length > 0 ? (
+              <View style={styles.foodList}>
+                {analysisResult.foods.map((food: FoodItem, index: number) => (
+                  <View 
+                    key={index} 
+                    style={[
+                      styles.foodItem,
+                      index === analysisResult.foods.length - 1 && styles.foodItemLast
+                    ]}
+                  >
+                    <View style={styles.foodHeader}>
+                      <View style={styles.foodBullet} />
+                      <Text style={styles.foodName}>{food.name}</Text>
+                    </View>
+                    <Text style={styles.foodValues}>
+                      {food.calories} {t('units.kcal')} | {food.protein}g {t('home.protein')}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.emptyFoods}>
+                <Text style={styles.emptyFoodsText}>
+                  {i18n.language === 'tr' ? 'Yiyecek tespit edilemedi' : 'No foods detected'}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('analysis.mealType')}</Text>
+            <View style={styles.mealTypeContainer}>
+              {MEAL_TYPES.map((type) => (
+                <TouchableOpacity
+                  key={type}
+                  style={[
+                    styles.mealTypeButton,
+                    selectedMealType === type && styles.mealTypeButtonActive,
+                  ]}
+                  onPress={() => handleMealTypeSelect(type)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.mealTypeEmoji}>{getMealEmoji(type)}</Text>
+                  <Text
+                    style={[
+                      styles.mealTypeText,
+                      selectedMealType === type && styles.mealTypeTextActive,
+                    ]}
+                  >
+                    {mealTypeLabels[type]}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>{t('home.calories')}</Text>
+              <TouchableOpacity onPress={handleToggleEdit}>
+                <Text style={styles.editLink}>
+                  {isEditing ? t('common.cancel') : t('analysis.editValues')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {isEditing ? (
+              <View style={styles.editContainer}>
+                <Input
+                  label={t('home.calories')}
+                  value={editedCalories}
+                  onChangeText={setEditedCalories}
+                  keyboardType="numeric"
+                  containerStyle={styles.inputContainer}
+                />
+                <Input
+                  label={t('home.protein')}
+                  value={editedProtein}
+                  onChangeText={setEditedProtein}
+                  keyboardType="numeric"
+                  containerStyle={styles.inputContainer}
+                />
+                <Button
+                  title={t('common.confirm')}
+                  onPress={handleToggleEdit}
+                  size="sm"
+                />
+              </View>
+            ) : (
+              <View style={styles.valuesContainer}>
+                <View style={styles.valueBox}>
+                  <Text style={styles.valueNumber}>{editedCalories}</Text>
+                  <Text style={styles.valueUnit}>{t('units.kcal')}</Text>
+                  <ProgressBar
+                    progress={calorieProgress}
+                    color={colors.calories}
+                    style={styles.progressBar}
+                  />
+                  <Text style={styles.progressText}>
+                    {Math.round(calorieProgress)}% {t('home.target').toLowerCase()}
+                  </Text>
+                </View>
+                <View style={styles.valueDivider} />
+                <View style={styles.valueBox}>
+                  <Text style={[styles.valueNumber, { color: colors.protein }]}>
+                    {editedProtein}g
+                  </Text>
+                  <Text style={styles.valueUnit}>{t('home.protein')}</Text>
+                  <ProgressBar
+                    progress={proteinProgress}
+                    color={colors.protein}
+                    style={styles.progressBar}
+                  />
+                  <Text style={styles.progressText}>
+                    {Math.round(proteinProgress)}% {t('home.target').toLowerCase()}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+
           <Button
-            title={t('analysis.editValues')}
-            variant="secondary"
-            onPress={() => setIsEditing(true)}
-            style={styles.editButton}
+            title={t('analysis.saveMeal')}
+            onPress={handleSave}
+            style={styles.saveButton}
+            size="lg"
           />
-        )}
-
-        <Button
-          title={t('analysis.saveMeal')}
-          onPress={handleSave}
-          style={styles.saveButton}
-        />
-      </Card>
-    </ScrollView>
+        </Card>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 

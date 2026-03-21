@@ -538,7 +538,6 @@ export function ProfileScreen() {
                         keyboardType="numeric"
                         placeholder="150"
                         error={errors.manualProtein}
-                        suffix="g"
                       />
                     </View>
                   </View>
