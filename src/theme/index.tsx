@@ -1,3 +1,6 @@
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useColorScheme, Appearance } from 'react-native';
+
 export const lightColors = {
   primary: '#22C55E',
   primaryDark: '#16A34A',
@@ -25,7 +28,7 @@ export const lightColors = {
   fiber: '#10B981',
 };
 
-export const darkColors: typeof lightColors = {
+export const darkColors = {
   primary: '#22C55E',
   primaryDark: '#16A34A',
   primaryLight: '#1F2937',
@@ -148,17 +151,17 @@ export const breakpoints = {
 };
 
 export type ThemeColors = typeof lightColors;
-export type Typography = typeof typography;
-export type Spacing = typeof spacing;
-export type BorderRadius = typeof borderRadius;
-export type Shadows = typeof shadows;
+export type TypographyType = typeof typography;
+export type SpacingType = typeof spacing;
+export type BorderRadiusType = typeof borderRadius;
+export type ShadowsType = typeof shadows;
 
 export interface Theme {
   colors: ThemeColors;
-  typography: Typography;
-  spacing: Spacing;
-  borderRadius: BorderRadius;
-  shadows: Shadows;
+  typography: TypographyType;
+  spacing: SpacingType;
+  borderRadius: BorderRadiusType;
+  shadows: ShadowsType;
   animations: typeof animations;
   isDark: boolean;
 }
@@ -181,4 +184,53 @@ export const darkTheme: Theme = {
   shadows,
   animations,
   isDark: true,
+};
+
+interface ThemeContextValue {
+  theme: Theme;
+  isDark: boolean;
+  toggleTheme: () => void;
+  setTheme: (isDark: boolean) => void;
+}
+
+const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
+
+interface ThemeProviderProps {
+  children: ReactNode;
+}
+
+export const ThemeProvider = ({ children }: ThemeProviderProps): React.JSX.Element => {
+  const systemColorScheme = useColorScheme();
+  const [isDark, setIsDark] = useState(systemColorScheme === 'dark');
+
+  useEffect(() => {
+    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
+      setIsDark(colorScheme === 'dark');
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const theme = isDark ? darkTheme : lightTheme;
+
+  const toggleTheme = () => setIsDark((prev) => !prev);
+  const setTheme = (dark: boolean) => setIsDark(dark);
+
+  return (
+    <ThemeContext.Provider value={{ theme, isDark, toggleTheme, setTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
+
+export const useTheme = (): ThemeContextValue => {
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return context;
+};
+
+export const useColors = (): ThemeColors => {
+  const { theme } = useTheme();
+  return theme.colors;
 };
