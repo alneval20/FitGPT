@@ -256,11 +256,14 @@ const styles = StyleSheet.create({
   mealTypeContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    marginHorizontal: -spacing.xs,
+    marginVertical: -spacing.xs,
   },
   mealTypeButton: {
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
+    marginHorizontal: spacing.xs,
+    marginVertical: spacing.xs,
     borderRadius: borderRadius.full,
     backgroundColor: colors.surfaceDark,
     borderWidth: 1,

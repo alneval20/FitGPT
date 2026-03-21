@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { useMealStore } from '../store';
 import { MealCard } from '../components';
 import { Meal } from '../types';
@@ -45,19 +46,21 @@ export function HistoryScreen() {
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
+    const todayStr = today.toISOString().split('T')[0];
+    const yesterdayStr = yesterday.toISOString().split('T')[0];
 
-    if (dateStr === today.toISOString().split('T')[0]) {
-      return 'Bugün';
+    if (dateStr === todayStr) {
+      return t('history.today');
     }
-    if (dateStr === yesterday.toISOString().split('T')[0]) {
-      return 'Dün';
+    if (dateStr === yesterdayStr) {
+      return t('history.yesterday');
     }
 
-    return date.toLocaleDateString('tr-TR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
+    const weekdayIndex = date.getDay();
+    const weekdayKey = `history.weekday${weekdayIndex}` as const;
+    const weekday = t(weekdayKey);
+
+    return `${weekday}, ${date.getDate()} ${date.toLocaleDateString(i18n.language === 'tr' ? 'tr-TR' : 'en-US', { month: 'long' })}`;
   };
 
   const handleDelete = (mealId: string) => {

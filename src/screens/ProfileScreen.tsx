@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,13 +12,22 @@ import { useTranslation } from 'react-i18next';
 import { useUserStore } from '../store';
 import { Button, Input, Card } from '../components';
 import { Gender, Goal } from '../types';
-import { colors, typography, spacing, borderRadius } from '../theme';
+import { useTheme } from '../theme';
 
 const GENDERS: Gender[] = ['male', 'female'];
 const GOALS: Goal[] = ['lose', 'maintain', 'gain', 'muscle'];
 
+interface ValidationErrors {
+  height?: string;
+  weight?: string;
+  age?: string;
+}
+
 export function ProfileScreen() {
   const { t } = useTranslation();
+  const { theme } = useTheme();
+  const { colors, typography, spacing, borderRadius, shadows } = theme;
+
   const user = useUserStore((s) => s.user);
   const setUser = useUserStore((s) => s.setUser);
 
@@ -27,6 +36,8 @@ export function ProfileScreen() {
   const [age, setAge] = useState('');
   const [gender, setGender] = useState<Gender>('male');
   const [goal, setGoal] = useState<Goal>('maintain');
+  const [errors, setErrors] = useState<ValidationErrors>({});
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -38,33 +49,51 @@ export function ProfileScreen() {
     }
   }, [user]);
 
-  const handleSave = () => {
+  const validateInputs = useCallback((): boolean => {
+    const newErrors: ValidationErrors = {};
     const h = parseInt(height, 10);
     const w = parseFloat(weight);
     const a = parseInt(age, 10);
 
-    if (!h || h < 100 || h > 250) {
-      Alert.alert(t('common.error'), 'Boy değeri 100-250 cm arasında olmalı');
-      return;
+    if (!height || !h || h < 100 || h > 250) {
+      newErrors.height = t('profile.heightError');
     }
-    if (!w || w < 30 || w > 300) {
-      Alert.alert(t('common.error'), 'Kilo değeri 30-300 kg arasında olmalı');
-      return;
+    if (!weight || !w || w < 30 || w > 300) {
+      newErrors.weight = t('profile.weightError');
     }
-    if (!a || a < 10 || a > 120) {
-      Alert.alert(t('common.error'), 'Yaş değeri 10-120 arasında olmalı');
+    if (!age || !a || a < 10 || a > 120) {
+      newErrors.age = t('profile.ageError');
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  }, [height, weight, age, t]);
+
+  const handleSave = async () => {
+    if (!validateInputs()) {
       return;
     }
 
-    setUser({
-      height: h,
-      weight: w,
-      age: a,
-      gender,
-      goal,
-    });
+    setIsSaving(true);
+    try {
+      const h = parseInt(height, 10);
+      const w = parseFloat(weight);
+      const a = parseInt(age, 10);
 
-    Alert.alert(t('common.success'), t('profile.profileSaved'));
+      setUser({
+        height: h,
+        weight: w,
+        age: a,
+        gender,
+        goal,
+      });
+
+      Alert.alert(t('common.success'), t('profile.profileSaved'));
+    } catch (error) {
+      Alert.alert(t('common.error'), t('profile.saveError'));
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const genderLabels: Record<Gender, string> = {
@@ -79,51 +108,271 @@ export function ProfileScreen() {
     muscle: t('profile.buildMuscle'),
   };
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <Text style={styles.header}>{t('profile.title')}</Text>
+  const s = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scrollView: {
+      flex: 1,
+      paddingHorizontal: spacing.md,
+    },
+    header: {
+      ...typography.h1,
+      color: colors.textPrimary,
+      marginVertical: spacing.md,
+    },
+    profileHeader: {
+      alignItems: 'center',
+      marginBottom: spacing.lg,
+    },
+    avatarContainer: {
+      width: 100,
+      height: 100,
+      borderRadius: 50,
+      backgroundColor: colors.primaryLight,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: spacing.md,
+      borderWidth: 3,
+      borderColor: colors.primary,
+    },
+    avatarText: {
+      fontSize: 40,
+    },
+    profileName: {
+      ...typography.h2,
+      color: colors.textPrimary,
+    },
+    profileSubtext: {
+      ...typography.body,
+      color: colors.textSecondary,
+      marginTop: spacing.xs,
+    },
+    label: {
+      ...typography.small,
+      color: colors.textSecondary,
+      marginBottom: spacing.xs,
+      fontWeight: '500',
+    },
+    sectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: spacing.md,
+      marginBottom: spacing.sm,
+    },
+    sectionIcon: {
+      fontSize: 18,
+      marginRight: spacing.sm,
+    },
+    sectionTitle: {
+      ...typography.bodyBold,
+      color: colors.textPrimary,
+    },
+    optionsRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+      marginBottom: spacing.md,
+    },
+    optionButton: {
+      flex: 1,
+      paddingVertical: spacing.md,
+      borderRadius: borderRadius.md,
+      backgroundColor: colors.surfaceDark,
+      alignItems: 'center',
+      borderWidth: 2,
+      borderColor: colors.border,
+    },
+    optionButtonActive: {
+      backgroundColor: colors.primaryLight,
+      borderColor: colors.primary,
+    },
+    optionText: {
+      ...typography.body,
+      color: colors.textSecondary,
+    },
+    optionTextActive: {
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    optionsGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.sm,
+      marginBottom: spacing.md,
+    },
+    goalButton: {
+      paddingVertical: spacing.sm,
+      paddingHorizontal: spacing.md,
+      borderRadius: borderRadius.full,
+      backgroundColor: colors.surfaceDark,
+      borderWidth: 2,
+      borderColor: colors.border,
+    },
+    goalButtonActive: {
+      backgroundColor: colors.primaryLight,
+      borderColor: colors.primary,
+    },
+    goalText: {
+      ...typography.small,
+      color: colors.textSecondary,
+    },
+    goalTextActive: {
+      color: colors.primary,
+      fontWeight: '600',
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+      marginVertical: spacing.lg,
+    },
+    targetsSection: {
+      backgroundColor: colors.surface,
+      borderRadius: borderRadius.lg,
+      padding: spacing.md,
+      marginTop: spacing.sm,
+    },
+    targetsHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: spacing.md,
+    },
+    targetsIcon: {
+      fontSize: 20,
+      marginRight: spacing.sm,
+    },
+    targetsTitle: {
+      ...typography.bodyBold,
+      color: colors.textPrimary,
+    },
+    targetsRow: {
+      flexDirection: 'row',
+      gap: spacing.md,
+    },
+    targetBox: {
+      flex: 1,
+      padding: spacing.md,
+      backgroundColor: colors.background,
+      borderRadius: borderRadius.md,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    targetValue: {
+      ...typography.h2,
+      color: colors.accent,
+    },
+    targetLabel: {
+      ...typography.caption,
+      color: colors.textSecondary,
+      marginTop: spacing.xs,
+    },
+    saveButton: {
+      marginTop: spacing.lg,
+    },
+    macroIndicators: {
+      flexDirection: 'row',
+      justifyContent: 'space-around',
+      marginTop: spacing.md,
+    },
+    macroItem: {
+      alignItems: 'center',
+    },
+    macroValue: {
+      ...typography.h3,
+      color: colors.textPrimary,
+    },
+    macroLabel: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginTop: spacing.xs,
+    },
+    carbColor: {
+      color: colors.carbs,
+    },
+    fatColor: {
+      color: colors.fat,
+    },
+  });
 
-        <Card>
+  const calculatedCarbs = user ? Math.round(user.dailyCalorieTarget * 0.4 / 4) : 0;
+  const calculatedFat = user ? Math.round(user.dailyCalorieTarget * 0.25 / 9) : 0;
+
+  return (
+    <SafeAreaView style={s.container}>
+      <ScrollView style={s.scrollView} showsVerticalScrollIndicator={false}>
+        <Text style={s.header}>{t('profile.title')}</Text>
+
+        <View style={s.profileHeader}>
+          <View style={s.avatarContainer}>
+            <Text style={s.avatarText}>💪</Text>
+          </View>
+          <Text style={s.profileName}>
+            {user?.name || t('profile.defaultName')}
+          </Text>
+          <Text style={s.profileSubtext}>
+            {goalLabels[goal]}
+          </Text>
+        </View>
+
+        <Card variant="elevated">
+          <View style={s.sectionHeader}>
+            <Text style={s.sectionIcon}>📏</Text>
+            <Text style={s.sectionTitle}>{t('profile.bodyMeasurements')}</Text>
+          </View>
+
           <Input
             label={t('profile.height')}
             value={height}
-            onChangeText={setHeight}
+            onChangeText={(text) => {
+              setHeight(text);
+              if (errors.height) setErrors({ ...errors, height: undefined });
+            }}
             keyboardType="numeric"
             placeholder="170"
+            error={errors.height}
           />
 
           <Input
             label={t('profile.weight')}
             value={weight}
-            onChangeText={setWeight}
+            onChangeText={(text) => {
+              setWeight(text);
+              if (errors.weight) setErrors({ ...errors, weight: undefined });
+            }}
             keyboardType="decimal-pad"
             placeholder="70"
+            error={errors.weight}
           />
 
           <Input
             label={t('profile.age')}
             value={age}
-            onChangeText={setAge}
+            onChangeText={(text) => {
+              setAge(text);
+              if (errors.age) setErrors({ ...errors, age: undefined });
+            }}
             keyboardType="numeric"
             placeholder="25"
+            error={errors.age}
           />
 
-          <Text style={styles.label}>{t('profile.gender')}</Text>
-          <View style={styles.optionsRow}>
+          <Text style={s.label}>{t('profile.gender')}</Text>
+          <View style={s.optionsRow}>
             {GENDERS.map((g) => (
               <TouchableOpacity
                 key={g}
                 style={[
-                  styles.optionButton,
-                  gender === g && styles.optionButtonActive,
+                  s.optionButton,
+                  gender === g && s.optionButtonActive,
                 ]}
                 onPress={() => setGender(g)}
+                activeOpacity={0.7}
               >
                 <Text
                   style={[
-                    styles.optionText,
-                    gender === g && styles.optionTextActive,
+                    s.optionText,
+                    gender === g && s.optionTextActive,
                   ]}
                 >
                   {genderLabels[g]}
@@ -132,21 +381,28 @@ export function ProfileScreen() {
             ))}
           </View>
 
-          <Text style={styles.label}>{t('profile.goal')}</Text>
-          <View style={styles.optionsGrid}>
+          <View style={s.divider} />
+
+          <View style={s.sectionHeader}>
+            <Text style={s.sectionIcon}>🎯</Text>
+            <Text style={s.sectionTitle}>{t('profile.yourGoal')}</Text>
+          </View>
+
+          <View style={s.optionsGrid}>
             {GOALS.map((g) => (
               <TouchableOpacity
                 key={g}
                 style={[
-                  styles.goalButton,
-                  goal === g && styles.goalButtonActive,
+                  s.goalButton,
+                  goal === g && s.goalButtonActive,
                 ]}
                 onPress={() => setGoal(g)}
+                activeOpacity={0.7}
               >
                 <Text
                   style={[
-                    styles.goalText,
-                    goal === g && styles.goalTextActive,
+                    s.goalText,
+                    goal === g && s.goalTextActive,
                   ]}
                 >
                   {goalLabels[g]}
@@ -156,144 +412,53 @@ export function ProfileScreen() {
           </View>
 
           {user && user.dailyCalorieTarget > 0 && (
-            <>
-              <View style={styles.divider} />
-              <Text style={styles.sectionTitle}>{t('profile.calculatedTargets')}</Text>
-              <View style={styles.targetsRow}>
-                <View style={styles.targetBox}>
-                  <Text style={styles.targetValue}>
+            <View style={s.targetsSection}>
+              <View style={s.targetsHeader}>
+                <Text style={s.targetsIcon}>📊</Text>
+                <Text style={s.targetsTitle}>{t('profile.calculatedTargets')}</Text>
+              </View>
+              <View style={s.targetsRow}>
+                <View style={s.targetBox}>
+                  <Text style={s.targetValue}>
                     {user.dailyCalorieTarget}
                   </Text>
-                  <Text style={styles.targetLabel}>
+                  <Text style={s.targetLabel}>
                     {t('profile.dailyCalorie')}
                   </Text>
                 </View>
-                <View style={styles.targetBox}>
-                  <Text style={[styles.targetValue, { color: colors.secondary }]}>
+                <View style={s.targetBox}>
+                  <Text style={[s.targetValue, { color: colors.protein }]}>
                     {user.dailyProteinTarget}g
                   </Text>
-                  <Text style={styles.targetLabel}>
+                  <Text style={s.targetLabel}>
                     {t('profile.dailyProtein')}
                   </Text>
                 </View>
               </View>
-            </>
+              <View style={s.macroIndicators}>
+                <View style={s.macroItem}>
+                  <Text style={[s.macroValue, s.carbColor]}>{calculatedCarbs}g</Text>
+                  <Text style={s.macroLabel}>{t('profile.carbs')}</Text>
+                </View>
+                <View style={s.macroItem}>
+                  <Text style={[s.macroValue, s.fatColor]}>{calculatedFat}g</Text>
+                  <Text style={s.macroLabel}>{t('profile.fat')}</Text>
+                </View>
+              </View>
+            </View>
           )}
 
           <Button
             title={t('profile.saveProfile')}
             onPress={handleSave}
-            style={styles.saveButton}
+            style={s.saveButton}
+            loading={isSaving}
+            disabled={isSaving}
           />
         </Card>
+
+        <View style={{ height: spacing.xxl }} />
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollView: {
-    flex: 1,
-    paddingHorizontal: spacing.md,
-  },
-  header: {
-    ...typography.h1,
-    color: colors.textPrimary,
-    marginVertical: spacing.md,
-  },
-  label: {
-    ...typography.small,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-    fontWeight: '500',
-  },
-  optionsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-  },
-  optionButton: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
-    backgroundColor: colors.surfaceDark,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  optionButtonActive: {
-    backgroundColor: colors.primaryLight,
-    borderColor: colors.primary,
-  },
-  optionText: {
-    ...typography.body,
-    color: colors.textSecondary,
-  },
-  optionTextActive: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  optionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  goalButton: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.full,
-    backgroundColor: colors.surfaceDark,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  goalButtonActive: {
-    backgroundColor: colors.primaryLight,
-    borderColor: colors.primary,
-  },
-  goalText: {
-    ...typography.small,
-    color: colors.textSecondary,
-  },
-  goalTextActive: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: spacing.lg,
-  },
-  sectionTitle: {
-    ...typography.bodyBold,
-    color: colors.textSecondary,
-    marginBottom: spacing.md,
-  },
-  targetsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  targetBox: {
-    flex: 1,
-    padding: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: borderRadius.md,
-    alignItems: 'center',
-  },
-  targetValue: {
-    ...typography.h2,
-    color: colors.accent,
-  },
-  targetLabel: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-  },
-  saveButton: {
-    marginTop: spacing.lg,
-  },
-});
